@@ -386,16 +386,32 @@ void current_containers_infoObj::install(
 	container_install_t mode
 )
 {
+	// Augment currently_loaded_containers with dynamic containers for
+	// all active sessions.
+
 	auto lc=currently_loaded_containers;
+
+	lc.recreate_new_sessions_from_installed(
+		shared_from_this(),
+		mode,
+		[&]
+		(const auto &container_name,
+		 const auto &message)
+		{
+			std::string msg;
+
+			msg += "sessions: ";
+			msg += container_name;
+			msg += ": ";
+			msg += message;
+			log_message(msg);
+		});
+
 	proc_new_container_set &new_containers=lc.containers;
 
 	current_containers new_current_containers;
 	new_all_dependency_info_t new_all_dependency_info;
 
-	std::string active;
-
-	if (active_runlevel)
-		active=active_runlevel->name;
 	// Generate stubs for runlevels.
 	//
 	// Run level config has, for example:
@@ -442,22 +458,6 @@ void current_containers_infoObj::install(
 			runlevel_container->new_container
 		);
 	}
-
-	lc.recreate_new_sessions_from_installed(
-		shared_from_this(),
-		mode,
-		[&]
-		(const auto &container_name,
-		 const auto &message)
-		{
-			std::string msg;
-
-			msg += "sessions: ";
-			msg += container_name;
-			msg += ": ";
-			msg += message;
-			log_message(msg);
-		});
 
 	new_containers_lookup_t new_containers_lookup;
 
@@ -836,6 +836,11 @@ void current_containers_infoObj::install(
 	all_dependency_info=std::move(prepared_dependency_info);
 
 	// Update the currently active runlevel.
+
+	std::string active;
+
+	if (active_runlevel)
+		active=active_runlevel->name;
 
 	active_runlevel={};
 
