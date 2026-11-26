@@ -5,8 +5,10 @@
 #ifndef proc_loader_h
 #define proc_loader_h
 
+#include "loaded_containers.H"
 #include "proc_loaderfwd.H"
 #include "proc_container.H"
+#include "proc_new_containerfwd.H"
 #include "uid_sessionid.H"
 #include <filesystem>
 #include <functional>

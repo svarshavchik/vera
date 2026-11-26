@@ -86,6 +86,7 @@ HEADERFILES = \
 	proc_loaderfwd.H					\
 	proc_new_container.H					\
 	proc_new_containerfwd.H					\
+	proc_new_containerobj.H					\
 	proc_timer.H						\
 	proc_timerfwd.H						\
 	switchlog.H						\

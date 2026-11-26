@@ -6,7 +6,7 @@
 #define loaded_containers_h
 
 #include "current_containers_infofwd.H"
-#include "proc_new_containerfwd.H"
+#include "proc_new_container.H" // IWYU pragma: keep
 #include "uid_sessionid.H"
 #include <unordered_map>
 #include <functional>

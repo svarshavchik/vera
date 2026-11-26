@@ -3,9 +3,9 @@
 ** See COPYING for distribution information.
 */
 #include "config.h"
-#include "privrequest.H"
 #include "connect_vera_priv.H"
 #include "connect_vera_priv_session.H"
+#include "privrequest.H"
 
 std::string get_hold_release_status(const external_filedesc &efd)
 {

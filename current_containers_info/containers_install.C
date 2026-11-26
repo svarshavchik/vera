@@ -11,7 +11,6 @@
 #include "proc_container_runner.H"
 #include "proc_container_timer.H"
 #include "proc_loader.H"
-#include "proc_new_container.H"
 #include "vvconfigdirs.H"
 #include <algorithm>
 #include <fcntl.h>

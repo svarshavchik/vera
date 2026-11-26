@@ -3,11 +3,11 @@
 ** See COPYING for distribution information.
 */
 #include "config.h"
+#include "loaded_containers.H"
 #include "messages.H"
 #include "parsed_yaml.H"
 #include "parsed_yaml_container.H"
 #include "proc_loader.H"
-#include "proc_new_container.H"
 #include "uid_sessionid.H"
 #include <algorithm>
 #include <dirent.h>

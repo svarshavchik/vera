@@ -5,6 +5,7 @@
 #include "config.h"
 #include "proc_loader.H"
 #include "yaml_writer.H"
+#include <fstream>
 #include <string>
 
 bool proc_set_runlevel_config(const std::string &configfile,

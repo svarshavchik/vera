@@ -15,7 +15,6 @@
 #include "external_filedesc.H"
 #include "proc_containerfwd.H"
 #include "proc_container_statefwd.H"
-#include "loaded_containers.H"
 #include "log.H"
 
 //! Container type

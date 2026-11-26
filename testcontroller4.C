@@ -8,10 +8,10 @@
 #include "privrequest.H"
 #include "unit_test.H"
 #include <condition_variable>
+#include <iostream>
 #include <mutex>
 #include <sys/stat.h>
 #include <sys/wait.h>
-#include <iostream>
 #include <thread>
 #include <unistd.h>
 
