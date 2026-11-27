@@ -4,6 +4,7 @@
 */
 
 #include "config.h"
+#include "container_dependency_info.H"
 #include "current_containers_info.C"
 #include "unit_test.H"
 #include <algorithm>
@@ -21,12 +22,6 @@ struct sort_test_dependencies {
 		return tuple1_f->name < tuple2_f->name;
 	}
 };
-
-typedef current_containers_infoObj::dependency_info dependency_info;
-
-typedef current_containers_infoObj::new_all_dependency_info_t
-	new_all_dependency_info_t;
-
 
 void test_deps()
 {

@@ -53,6 +53,7 @@ CLEANFILES=configdirs.h *.linkmap
 HEADERFILES = \
 	connect_vera_priv.H					\
 	connect_vera_priv_session.H				\
+	container_dependency_info.H				\
 	create_default_vera_socket.H				\
 	current_containers_infofwd.H				\
 	current_containers_info.H				\
@@ -62,42 +63,42 @@ HEADERFILES = \
 	forward_carbon_copy.H					\
 	hook.H							\
 	inittab.H						\
+	loaded_containers.H					\
 	log.H							\
 	messages.H						\
-	parsed_yaml.H						\
 	parsed_yaml_container.H					\
-	poller.H						\
-	polled_socket_connection_hash.H				\
+	parsed_yaml.H						\
 	polled_socket_connection.H				\
+	polled_socket_connection_hash.H				\
+	poller.H						\
 	privrequest.H						\
 	privrequest_sendfdc.h					\
-	proc_container.H					\
-	proc_container_group.H					\
-	proc_container_runner.H					\
-	proc_container_runnerfwd.H				\
-	proc_container_run_info.H				\
 	proc_containerfwd.H					\
-	proc_container_state.H					\
+	proc_container_group.H					\
+	proc_container.H					\
+	proc_container_run_info.H				\
+	proc_container_runnerfwd.H				\
+	proc_container_runner.H					\
 	proc_container_statefwd.H				\
-	proc_container_timer.H					\
+	proc_container_state.H					\
+	proc_container_status.H					\
 	proc_container_timerfwd.H				\
-	proc_loader.H						\
-	loaded_containers.H					\
+	proc_container_timer.H					\
+	proc_get_sessionid.H					\
 	proc_loaderfwd.H					\
-	proc_new_container.H					\
+	proc_loader.H						\
 	proc_new_containerfwd.H					\
+	proc_new_container.H					\
 	proc_new_containerobj.H					\
-	proc_timer.H						\
 	proc_timerfwd.H						\
+	proc_timer.H						\
 	switchlog.H						\
 	uid_sessionid.H						\
 	unit_test.H						\
-	vera_socket_poller.H					\
-	vera_socket_poller_and_connections.H			\
-	verac.h							\
 	validate_secure_connection.H				\
-	proc_container_status.H					\
-	proc_get_sessionid.H					\
+	verac.h							\
+	vera_socket_poller_and_connections.H			\
+	vera_socket_poller.H					\
 	yaml_writer.H
 
 EXTRA_DIST += $(HEADERFILES)

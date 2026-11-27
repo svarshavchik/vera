@@ -4,6 +4,7 @@
 */
 #include "config.h"
 #include "configdirs.h"
+#include "container_dependency_info.H"
 #include "current_containers_info.H"
 #include "log.H"
 #include "messages.H"
@@ -101,12 +102,8 @@ define_dependency().
 
 
 struct propagate_dependencies_t {
-	typedef current_containers_infoObj::all_dependencies all_dependencies;
-	typedef current_containers_infoObj::extra_dependency_info
-		extra_dependency_info;
-
 	//! Where to record dependencies
-	current_containers_infoObj::new_all_dependency_info_t &new_all_dependency_info;
+	new_all_dependency_info_t &new_all_dependency_info;
 
 	/*! Lookup dependency by name
 
