@@ -151,6 +151,7 @@ OTHER_LIB_SOURCES=\
 	forward_carbon_copy.C					\
 	inittab.C						\
 	loaded_containers.C					\
+	loaded_containers2.C					\
 	log.C							\
 	log_current_time.C					\
 	message_ftsfd.C						\

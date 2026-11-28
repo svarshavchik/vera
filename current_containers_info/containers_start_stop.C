@@ -853,7 +853,7 @@ void current_containers_infoObj::find_start_or_stop_to_do()
 					alternative
 				);
 
-			if (new_alt && name == system_runlevel)
+			if (new_alt && name == loaded_containers::system_runlevel)
 			{
 				if (active_runlevel)
 					previous_runlevel_description=
@@ -961,7 +961,7 @@ proc_container current_containers_infoObj::alternate_runmode_process_switch(
 	// We want to call switch_log start before doing any work, so it picks
 	// up all the containers that are starting.
 
-	if (name == system_runlevel)
+	if (name == loaded_containers::system_runlevel)
 		switchlog_start(alt.upcoming->name);
 
 	all_required_dependencies(

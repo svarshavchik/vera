@@ -180,8 +180,6 @@ public:
 	friend class proc_container_timerObj;
 	friend class proc_container_runnerObj;
 
-	static const char system_runlevel[];
-
 	//! We lookup current_containers from proc_containers very often.
 
 	typedef std::unordered_map<proc_container, current_container,
@@ -500,9 +498,9 @@ public:
 			 const std::string &group);
 
 private:
-	/// @brief Check whether an alternate runmode has a pending switch.
-	/// @param alt The alternate runmodes to inspect.
-	/// @return true if a switch to the given alternate runmode is pending.
+	/*! @brief Check whether an alternate runmode has a pending switch.
+	    @param alt The alternate runmodes to inspect.
+	    @return true if a switch to the given alternate runmode is pending. */
 	bool pending_switch(const alt_runmode_dependency_info &);
 
 	void reload_or_restart(

@@ -6,6 +6,7 @@
 #include "configdirs.h"
 #include "current_containers_info.H"
 #include "hook.H"
+#include "loaded_containers.H"
 #include "log.H"
 #include "messages.H"
 #include "poller.H"
@@ -549,7 +550,7 @@ void proc_do_request(
 		auto reason=efd->readln();
 
 		if (group.empty())
-			group=current_containers_infoObj::system_runlevel;
+			group=loaded_containers::system_runlevel;
 
 		get_containers_info(nullptr)->hold(
 				socketfd,
@@ -563,7 +564,7 @@ void proc_do_request(
 		auto group=efd->readln(NAME_MAX+1);
 
 		if (group.empty())
-			group=current_containers_infoObj::system_runlevel;
+			group=loaded_containers::system_runlevel;
 
 		get_containers_info(nullptr)->release(
 				socketfd,

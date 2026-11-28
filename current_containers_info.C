@@ -28,8 +28,6 @@
 #include <unordered_set>
 #include <utility>
 
-const char current_containers_infoObj::system_runlevel[]="system/runlevel";
-
 #define DEP_DEBUG(x) (std::cout << x << "\n")
 
 #undef DEP_DEBUG
@@ -436,7 +434,7 @@ void current_containers_infoObj::hold(const external_filedesc &efd,
 	if (pending_switch(runmode_iter->second))
 	{
 		if (!efd->write_all(
-			group + (group == system_runlevel ?
+			group + (group == loaded_containers::system_runlevel ?
 				_(" switch already in progress") :
 				_(" alternative group switch "
 					"already in progress")) + "\n"))
@@ -450,7 +448,7 @@ void current_containers_infoObj::hold(const external_filedesc &efd,
 	if (!switching_holding_reason.empty())
 	{
 		if (!efd->write_all(group +
-			(group == system_runlevel ?
+			(group == loaded_containers::system_runlevel ?
 			_(" switch already held: ") :
 			_(" alternative group switch already held: ") ) +
 			switching_holding_reason + "\n"))
@@ -528,7 +526,7 @@ std::string current_containers_infoObj::runlevel(
 	std::string new_runlevel,
 	const external_filedesc &requester)
 {
-	auto system_runlevel_iter=alternate_runmodes.find(system_runlevel);
+	auto system_runlevel_iter=alternate_runmodes.find(loaded_containers::system_runlevel);
 
 	if (system_runlevel_iter == alternate_runmodes.end())
 		return "";
