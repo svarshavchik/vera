@@ -488,7 +488,7 @@ struct check_pending_switch {
 };
 
 }
-bool current_containers_infoObj::pending_switch(const alternate_runmodes_t &alt)
+bool current_containers_infoObj::pending_switch(const alt_runmode_dependency_info &alt)
 {
 	if (alt.in_progress())
 		return true;
@@ -706,19 +706,6 @@ void current_containers_infoObj::compare_and_log(
 	}
 
 	log_message(container->name + message);
-}
-
-///////////////////////////////////////////////////////////////////////////
-//
-// Alternate runmodes/runlevels
-
-void current_containers_infoObj::alternate_runmodes_t::request_switch(
-	const proc_container &pc,
-	const external_filedesc &requester_arg
-)
-{
-	upcoming=pc;
-	requester=requester_arg;
 }
 
 void current_containers_infoObj::freeze(

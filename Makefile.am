@@ -139,6 +139,7 @@ COMMON_LIB_SOURCES=\
 OTHER_LIB_SOURCES=\
 	connect_vera_priv.C					\
 	connect_vera_priv_session.C				\
+	container_dependency_info.C				\
 	create_default_vera_socket.C				\
 	current_containers_info.C				\
 	current_containers_info/containers_install.C		\

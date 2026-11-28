@@ -425,9 +425,9 @@ void current_containers_infoObj::install(
 	std::unordered_map<std::string, proc_container> new_runlevel_aliases;
 
 	std::unordered_map<std::string,
-			   alternate_runmodes_t> new_alternate_runmodes;
+			   alt_runmode_dependency_info> new_alternate_runmodes;
 
-	alternate_runmodes_t &new_system_runlevels=
+	alt_runmode_dependency_info &new_system_runlevels=
 		new_alternate_runmodes[system_runlevel];
 
 	for (auto &[name, runlevel] : runlevel_configuration)

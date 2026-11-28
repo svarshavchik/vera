@@ -7,6 +7,7 @@
 
 #include <unordered_map>
 #include "proc_containerfwd.H"
+#include "external_filedesc.H"
 
 //! All direct and indirect dependencies of a container.
 
@@ -66,5 +67,44 @@ typedef std::unordered_map<proc_container,
 			   proc_container_hash,
 			   proc_container_equal
 			   > new_all_dependency_info_t;
+
+//! Alternate runmodes, or runlevels
+
+struct alt_runmode_dependency_info {
+
+	//! Which containers are alternatives of each other.
+
+	proc_container_set containers;
+
+	//! Whoever requested the current_runlevel;
+	external_filedesc requester;
+
+	//! Next container, when switching alternates
+	proc_container upcoming;
+
+	//! Whether switching is held
+
+	std::string switching_holding_reason;
+
+	//! Whether a switch is in progress
+
+	bool in_progress() const
+	{
+		return upcoming || requester;
+	}
+
+	//! Request a switch
+
+	//! alternate_runmode_check_switch() gets called to process it.
+
+	void request_switch(const proc_container &pc,
+			    const external_filedesc &requester);
+
+	//! After a container reload
+
+	//! The containers were reloaded, after an update or a reinstall
+	//! so refresh the active and custom.
+	void reloaded(const alt_runmode_dependency_info &existing);
+};
 
 #endif

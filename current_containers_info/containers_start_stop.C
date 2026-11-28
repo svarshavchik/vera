@@ -109,7 +109,7 @@ struct current_containers_infoObj::stop_alternate_group {
 
 	stop_alternate_group(
 		current_containers_infoObj &me,
-		alternate_runmodes_t &alt,
+		alt_runmode_dependency_info &alt,
 		proc_container_set &new_runlevel_containers)
 	{
 		// Now, go through all the alternate runlevels and compile
@@ -920,7 +920,7 @@ void current_containers_infoObj::find_start_or_stop_to_do()
 
 proc_container current_containers_infoObj::alternate_runmode_process_switch(
 	const std::string &name,
-	alternate_runmodes_t &alt
+	alt_runmode_dependency_info &alt
 )
 {
 	if (!alt.upcoming)
@@ -991,29 +991,4 @@ proc_container current_containers_infoObj::alternate_runmode_process_switch(
 	return active;
 }
 
-void current_containers_infoObj::alternate_runmodes_t::reloaded(
-	const alternate_runmodes_t &existing
-)
-{
-	/////////////////////////////////////////////////////////////
-	//
-	// Update the new_runlevel objects to
-	// reference the reloaded container objects.
 
-	upcoming=existing.upcoming;
-
-	if (upcoming)
-	{
-		auto iter=containers.find(upcoming->name);
-
-		if (iter == containers.end())
-		{
-			log_message(_("Removed new alternative!"));
-			upcoming=nullptr;
-		}
-		else
-		{
-			upcoming=*iter;
-		}
-	}
-}

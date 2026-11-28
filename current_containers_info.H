@@ -244,52 +244,13 @@ public:
 		const proc_container &b);
 
 private:
-	//! Alternate runmodes, or runlevels
-
-	struct alternate_runmodes_t {
-
-		//! Which containers are alternatives of each other.
-
-		proc_container_set containers;
-
-		//! Whoever requested the current_runlevel;
-		external_filedesc requester;
-
-		//! Next container, when switching alternates
-		proc_container upcoming;
-
-		//! Whether switching is held
-
-		std::string switching_holding_reason;
-
-		//! Whether a switch is in progress
-
-		bool in_progress() const
-		{
-			return upcoming || requester;
-		}
-
-		//! Request a switch
-
-		//! alternate_runmode_check_switch() gets called to process it.
-
-		void request_switch(const proc_container &pc,
-				    const external_filedesc &requester);
-
-		//! After a container reload
-
-		//! The containers were reloaded, after an update or a reinstall
-		//! so refresh the active and custom.
-		void reloaded(const alternate_runmodes_t &existing);
-	};
-
 	struct stop_alternate_group;
 
 	//! See if an alternate runlevel can be started now.
 
 	proc_container alternate_runmode_process_switch(
 		const std::string &alternative_name,
-		alternate_runmodes_t &alt
+		alt_runmode_dependency_info &alt
 	);
 
 	//! Runlevel aliases
@@ -300,7 +261,7 @@ private:
 	//! Global runlevels
 
 	std::unordered_map<std::string,
-			   alternate_runmodes_t> alternate_runmodes;
+			   alt_runmode_dependency_info> alternate_runmodes;
 
 	//! The currently active system/runlevel
 	proc_container active_runlevel;
@@ -542,7 +503,7 @@ private:
 	/// @brief Check whether an alternate runmode has a pending switch.
 	/// @param alt The alternate runmodes to inspect.
 	/// @return true if a switch to the given alternate runmode is pending.
-	bool pending_switch(const alternate_runmodes_t &);
+	bool pending_switch(const alt_runmode_dependency_info &);
 
 	void reload_or_restart(
 		const external_filedesc &requester,
