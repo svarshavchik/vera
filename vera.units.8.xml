@@ -83,6 +83,12 @@
         </group>
         <arg choice="plain" rep="norepeat"><replaceable>unit</replaceable></arg>
       </cmdsynopsis>
+
+      <cmdsynopsis>
+        <command>vlad</command>
+        <arg choice="plain" rep="norepeat">dump-dependencies</arg>
+        <arg choice="opt" rep="repeat"><replaceable>unit</replaceable></arg>
+      </cmdsynopsis>
     </refsynopsisdiv>
 
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="vera.units.units_description.8.xml" parse="xml"/>

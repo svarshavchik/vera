@@ -309,4 +309,98 @@ Before: networking
       <quote>networking</quote> itself, if this unit is defined).
     </para>
   </refsect2>
+
+  <refsect2 id="dump-dependencies">
+    <title>The <command>dump-dependencies</command> command</title>
+
+    <para>
+      The <command>dump-dependencies</command> command displays the
+      computed dependency graph for one or more units. It resolves all
+      dependency relationships and prints them in a human-readable
+      format, useful for debugging and auditing unit configurations.
+    </para>
+
+    <para>
+      When invoked without any unit arguments, the command automatically
+      collects the names of all installed units, sorts them
+      alphabetically, and displays dependency information for every
+      unit in the system.
+    </para>
+
+    <para>
+      When one or more unit names are specified as arguments, the
+      command displays dependency information only for those
+      units. This allows inspecting the dependency relationships of
+      a specific unit or a subset of units without the overhead of
+      processing the entire system configuration.
+    </para>
+
+    <para>
+      For each unit, the command outputs four categories of
+      dependencies:
+    </para>
+
+    <variablelist>
+      <varlistentry>
+        <term><quote>Requires</quote></term>
+        <listitem>
+          <para>
+            Units that are automatically started when this unit is
+            started, and stopped when this unit is stopped (if not
+            required by any other started unit).
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><quote>Required by</quote></term>
+        <listitem>
+          <para>
+            Units that have this unit listed in their
+            <quote>Requires</quote> dependency. Starting these units
+            will automatically start this unit.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><quote>Starting first</quote></term>
+        <listitem>
+          <para>
+            Units that are started before this unit during startup.
+            These are mostly the same as the <quote>Requires</quote>
+            units, ensuring they are started first.
+          </para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><quote>Stopping first</quote></term>
+        <listitem>
+          <para>
+            Other units that require this unit, so they need to be
+            stopped first, before stopping this unit.
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+
+    <para>
+      If a unit appears in its own dependency set, the output
+      indicates a <quote>circular reference</quote>. Circular
+      dependencies are also randomly broken by
+      <command>vera</command> at runtime, accompanied by a warning
+      message.
+    </para>
+
+    <para>
+      If a specified unit is not found in the current container
+      configuration, an error message is printed to standard error
+      and the command continues processing the remaining units.
+    </para>
+
+    <para>
+      The output is formatted with indentation: each unit name is
+      followed by a colon, and each dependency category is indented
+      with four spaces. Individual dependency names are listed on
+      separate lines, indented with a tab character.
+    </para>
+  </refsect2>
 </refsect1>

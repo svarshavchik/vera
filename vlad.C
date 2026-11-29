@@ -1419,6 +1419,123 @@ static void vlad(std::vector<std::string> args)
 		exit(0);
 	}
 
+	if (args.size() >= 1 && args[0] == "dump-dependencies")
+	{
+		pager();
+
+		auto lc=proc_load_all(
+			installconfigdir(),
+			localconfigdir(),
+			overrideconfigdir(),
+			[](const std::string &msg)
+			{
+				std::cerr << msg << "\n";
+			},
+			[](const std::string &msg)
+			{
+				std::cerr << msg << "\n";
+			}
+		);
+
+		if (args.size() == 1)
+		{
+			args.reserve(lc.containers.size()+1);
+			for (const auto &c:lc.containers)
+				args.push_back(c->new_container->name);
+			std::sort(args.begin()+1,args.end());
+		}
+
+		constexpr std::array<std::tuple<
+			all_dependencies extra_dependency_info::*,
+			const char *>, 4> dep_sets = {{
+				{
+					&extra_dependency_info::all_requires,
+					"Requires",
+				},
+				{
+					&extra_dependency_info::all_required_by,
+					"Required by",
+				},
+				{
+					&extra_dependency_info::all_starting_first,
+					"Starting first",
+				},
+				{
+					&extra_dependency_info::all_stopping_first,
+					"Stopping first",
+				}
+			}};
+
+
+		auto deps=lc.calculate_container_dependencies(
+			proc_get_runlevel_config(
+				runlevelconfig(),
+				[](const std::string &msg)
+				{
+					std::cerr << msg << "\n";
+				}
+			)
+		);
+
+		for (size_t i=1; i<args.size(); i++)
+		{
+			auto iter=deps.new_current_containers.find(args[i]);
+
+			if (iter != deps.new_current_containers.end())
+				continue;
+			std::cerr << _("Container not found: ")
+				<< args[i]
+				<< "\n" << std::flush;
+		}
+
+		const char *sep="";
+
+		for (size_t i=1; i<args.size(); i++)
+		{
+			auto iter=deps.new_current_containers.find(args[i]);
+
+			if (iter == deps.new_current_containers.end())
+				continue;
+			std::cout << sep << args[i] << ":\n";
+			sep="\n";
+
+			auto dep_iter=deps.new_all_dependency_info.find(
+				iter->first
+			);
+
+			if (dep_iter == deps.new_all_dependency_info.end())
+				continue; // Shouldn't happen
+
+			for (auto [dep_set, label] : dep_sets)
+			{
+				auto &set = dep_iter->second.*dep_set;
+
+				if (set.empty())
+					continue;
+
+				std::vector<std::string> names;
+
+				names.reserve(set.size());
+				for (const auto &container : set)
+					names.push_back(container->name);
+
+				std::sort(names.begin(), names.end());
+
+				std::cout << "    " << label;
+
+				if (set.find(iter->first) != set.end())
+					std::cout << _(" (circular reference)");
+
+				std::cout << ":\n";
+
+				for (const auto &name : names)
+					std::cout << "\t" << name << "\n";
+			}
+		}
+
+		std::cout << std::flush;
+		exit(0);
+	}
 	std::cerr << "Unknown command" << std::endl;
 	exit(1);
 }

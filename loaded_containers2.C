@@ -324,6 +324,74 @@ void propagate_dependencies_t::doit2(
 #endif
 }
 
+void current_containers_infoObj::define_dependency(
+
+	//! Where to record dependencies
+	new_all_dependency_info_t &all_dependency_info,
+
+	//! The forward dependency, the "required" dependency
+	all_dependencies extra_dependency_info::*forward_dependency,
+
+	//! The backward dependency, the "required-by" dependency
+	all_dependencies extra_dependency_info::*backward_dependency,
+	const proc_container &a,
+	const proc_container &b)
+{
+	auto &a_dep=all_dependency_info[a];
+	auto &b_dep=all_dependency_info[b];
+
+	if (b->meta->type == proc_container_type::runlevel &&
+	    a->meta->type != proc_container_type::runlevel)
+	{
+		log_message(_("Non runlevel unit cannot require a "
+			      "runlevel unit: ")
+			    + a->name + _(" requires ") + b->name);
+		return;
+	}
+
+	auto &a_dep_forward = a_dep.*forward_dependency;
+	auto &a_dep_backward= a_dep.*backward_dependency;
+
+	auto &b_dep_forward = b_dep.*forward_dependency;
+	auto &b_dep_backward = b_dep.*backward_dependency;
+
+	a_dep_forward.insert(b);
+	b_dep_backward.insert(a);
+
+	// 2)
+
+	a_dep_forward.insert(b_dep_forward.begin(),
+			     b_dep_forward.end());
+
+	// 3)
+	b_dep_backward.insert(a_dep_backward.begin(),
+			      a_dep_backward.end());
+
+	// 4)
+
+	for (const auto &by_a:a_dep_backward)
+	{
+		auto &what_requires_a=all_dependency_info[by_a];
+
+		(what_requires_a.*forward_dependency).insert(
+			a_dep_forward.begin(),
+			a_dep_forward.end()
+		);
+	}
+
+	// 5)
+
+	for (const auto &all_b:b_dep_forward)
+	{
+		auto &what_b_requires=all_dependency_info[all_b];
+
+		(what_b_requires.*backward_dependency).insert(
+			b_dep_backward.begin(),
+			b_dep_backward.end()
+		);
+	}
+}
+
 loaded_containers::calculated_dependencies loaded_containers::calculate_container_dependencies(
 	const runlevels &runlevel_configuration
 )

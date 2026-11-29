@@ -113,9 +113,12 @@ PAM_VERA_LIB_SOURCES=\
 COMMON_LIB_SOURCES=\
 	external_filedesc.C					\
 	hook.C							\
+	loaded_containers2.C					\
 	log2.C							\
+	log_current_time.C					\
 	parsed_yaml.C						\
 	parsed_yaml_container.C					\
+	poller.C						\
 	privrequest_create_vera_socketpair.C			\
 	privrequest_get_pid_status.C				\
 	privrequest_runlevel.C					\
@@ -124,6 +127,7 @@ COMMON_LIB_SOURCES=\
 	privrequest_sort_pids.C					\
 	proc_container2.C					\
 	proc_container_group2.C					\
+	proc_container_group3.C					\
 	proc_container_state.C					\
 	proc_find.C						\
 	proc_get_sessionid.C					\
@@ -152,13 +156,10 @@ OTHER_LIB_SOURCES=\
 	forward_carbon_copy.C					\
 	inittab.C						\
 	loaded_containers.C					\
-	loaded_containers2.C					\
 	log.C							\
-	log_current_time.C					\
 	message_ftsfd.C						\
 	message_snf.C						\
 	polled_socket_connection.C				\
-	poller.C						\
 	privrequest_create_fake_request.C			\
 	privrequest_current_runlevel.C				\
 	privrequest_execve_prep.C				\
@@ -199,7 +200,6 @@ OTHER_LIB_SOURCES=\
 	privrequest_wait_stop_all.C				\
 	proc_container.C					\
 	proc_container_group.C					\
-	proc_container_group3.C					\
 	proc_container_runner.C					\
 	proc_container_status.C					\
 	proc_container_timer.C					\
