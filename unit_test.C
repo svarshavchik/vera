@@ -37,6 +37,8 @@
 extern "C" {
 	const char PRIVCMDSOCKET[] = "vera.priv";
 	const char sbindir[] = "testsbindir";
+	const char libdir[] = "testlibdir";
+	const char pamexecdir[] = "testpamexecdir";
 }
 
 namespace {

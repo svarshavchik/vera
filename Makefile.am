@@ -30,6 +30,7 @@ noinst_PROGRAMS=\
 noinst_SCRIPTS=rebuild-Makefile
 
 EXTRA_DIST=							\
+	epoch.sh						\
 	cgroup.controllers					\
 	packaging/slackware/doinst.sh				\
 	packaging/slackware/uninst.sh				\
@@ -222,13 +223,6 @@ ALL_LIB_SOURCES=\
 
 export ALL_LIB_SOURCES
 
-# SOVERSION is derived from the package version. It is used to version
-# the libpam_vera.so and libvera.so shared libraries, their soversion matches
-# the package version.
-
-SOVERSION=$(shell perl -e 'my @w=split(/\./, "$(VERSION)"); \
-	print sprintf("%d%02d%02d", $$w[0], $$w[1], $$w[2] || 0)')
-
 lib_LTLIBRARIES=libpam_vera.la libvera.la
 noinst_LTLIBRARIES=libvera-private.la libvera-all.la
 
@@ -237,14 +231,14 @@ noinst_LTLIBRARIES=libvera-private.la libvera-all.la
 # duplication.
 
 libpam_vera_la_SOURCES=${PAM_VERA_LIB_SOURCES}
-libpam_vera_la_LDFLAGS=-version-info $(SOVERSION)
+libpam_vera_la_LDFLAGS=-avoid-version
 
 # Modules used by both vera and vlad binaries are linked into libvera.so,
 # both vlad and vera binaries link with it, to avoid code duplication.
 
 libvera_la_SOURCES=${COMMON_LIB_SOURCES}
 libvera_la_LIBADD=libpam_vera.la
-libvera_la_LDFLAGS=-version-info $(SOVERSION)
+libvera_la_LDFLAGS=-avoid-version
 
 # libvera-private are the functions not used by both vera and vlad binaries,
 # and not used by pam_vera.so. This is a static library, no need to make a
@@ -269,8 +263,8 @@ VVCONFIG=\
 
 # PAM module.
 
-pamdir=$(libdir)/security
-pam_LTLIBRARIES=pam_vera.la
+pamexecdir=$(libdir)/security
+pamexec_LTLIBRARIES=pam_vera.la
 pam_vera_la_SOURCES=pam_vera.c
 pam_vera_la_LDFLAGS=-module -avoid-version -shared -lpam -Wl,-z,defs
 pam_vera_la_LIBADD=libpam_vera.la
@@ -298,6 +292,8 @@ configdirs.h: config.status Makefile
 	echo '#define LOCALEDIR "$(localedir)"' >> configdirs.h.tmp
 	echo '#define PKGDATADIR "$(pkgdatadir)"' >>configdirs.h.tmp
 	echo '#define SBINDIR "$(sbindir)"' >>configdirs.h.tmp
+	echo '#define LIBDIR "$(libdir)"' >>configdirs.h.tmp
+	echo '#define PAMEXECDIR "$(pamexecdir)"' >>configdirs.h.tmp
 	echo '#define SWITCHLOGDIR "$(SWITCHLOGDIR)"' >>configdirs.h.tmp
 	mv configdirs.h.tmp configdirs.h
 
@@ -457,15 +453,27 @@ install-data-local:
 			-p $(DESTDIR)${pkgdatadir} \
 			-o $(DESTDIR)$(OVERRIDECONFIGDIR) \
 			-r $(DESTDIR)$(RUNLEVELCONFIG) >/dev/null; }
-	test "$(TESTDIR)" = "" || exit 0; $(DESTDIR)$(sbindir)/vlad-inst rehook || true
+install-exec-local:
+	@if [ -z "$(DESTDIR)" ]; then \
+		echo "===================================================="; \
+		echo " ERROR: 'make install' requires a DESTDIR variable."; \
+		echo " Example: make install DESTDIR=/tmp/inst"; \
+		echo "===================================================="; \
+		exit 1; \
+	fi
 
 install-exec-hook:
+	rm -f $(DESTDIR)$(libdir)/*.a
+	rm -f $(DESTDIR)$(libdir)/*.la
+	rm -f $(DESTDIR)$(pamexecdir)/*.la
+	cd $(DESTDIR)$(libdir) $(foreach F,$(lib_LTLIBRARIES), && mv $(patsubst %.la,%.so,$(F)) $(patsubst %.la,%.inst,$(F)))
+	cd $(DESTDIR)$(pamexecdir) $(foreach F,$(pamexec_LTLIBRARIES), && mv $(patsubst %.la,%.so,$(F)) $(patsubst %.la,%.inst,$(F)))
 	chmod u+s $(DESTDIR)$(sbindir)/vlad-inst
-	-ln $(DESTDIR)$(sbindir)/vlad-inst $(DESTDIR)$(sbindir)/vlad 2>/dev/null
-	-ln $(DESTDIR)$(sbindir)/vera-inst $(DESTDIR)$(sbindir)/vera 2>/dev/null
 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)/profile.d
 
 uninstall-hook:
+	cd $(DESTDIR)$(libdir) $(foreach F,$(lib_LTLIBRARIES), && rm -f $(patsubst %.la,%.inst,$(F)))
+	cd $(DESTDIR)$(pamexecdir) $(foreach F,$(pamexec_LTLIBRARIES), && rm -f $(patsubst %.la,%.inst,$(F)))
 	rm -rf $(DESTDIR)$(INSTALLCONFIGDIR)/system
 	rm -rf $(DESTDIR)$(localstatedir)/vera.priv
 	rm -rf $(DESTDIR)$(SWITCHLOGDIR)
@@ -475,6 +483,9 @@ uninstall-local:
 	rm -f  $(DESTDIR)$(RUNLEVELCONFIG)
 	rm -f  $(DESTDIR)$(sbindir)/vlad
 	rm -f  $(DESTDIR)$(sbindir)/vera
+
+dist-hook:
+	echo $(PKG_EPOCH) > $(distdir)/.epoch
 
 LIBTOOL_EXEC = $(LIBTOOL) --mode=execute
 
@@ -631,9 +642,6 @@ slackpkg-sudo:
 		$(MAKE) install DESTDIR=`pwd`/inst && \
 		cd inst && \
 		   rm -f sbin/vera sbin/vlad && \
-		   rm -f "`test -d /lib64 && echo lib64 || echo lib`"/security/*.la && \
-		   rm "`test -d /lib64 && echo lib64 || echo lib`"/*.a && \
-		   rm "`test -d /lib64 && echo lib64 || echo lib`"/*.la && \
 		   find lib/vera/system/inittab \
                         lib/vera/system/rc \
 			lib/vera/system/rc.M* -type f -print | xargs rm -f && \
@@ -649,6 +657,10 @@ slackpkg-sudo:
                         chmod +x var/lib/pkgtools/douninst.sh/$(NVR) && \
                    /sbin/makepkg -c y -l y ../../$(NVR).txz
 	rm -rf $(PACKAGE)-$(VERSION)
+
+package:
+	cd $(srcdir) && $(AUTOCONF) --force
+	$(MAKE) $(AM_MAKEFLAGS) dist
 
 # Push a new release to Github.
 

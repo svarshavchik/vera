@@ -11,23 +11,61 @@
 #include <string_view>
 
 namespace {
-constexpr std::array<const char *, 2> services = {"vera", "vlad"};
+
+enum class binlink_dir { sbindir, libdir, pamexecdir };
+
+struct binlink_entry {
+	binlink_dir dir;
+	const char* base;
+	const char* c_suffix;
+	const char* i_suffix;
+};
+
+constexpr std::array<binlink_entry, 5> binlinks = {
+	{
+		{binlink_dir::sbindir, "vera", "", "-inst"},
+		{binlink_dir::sbindir, "vlad", "", "-inst"},
+		{binlink_dir::libdir, "libpam_vera", ".so", ".inst"},
+		{binlink_dir::libdir, "libvera", ".so", ".inst"},
+		{binlink_dir::pamexecdir, "pam_vera", ".so", ".inst"},
+	}
+};
+
 }
 
-void update_binlinks(std::string_view sbindir)
+void update_binlinks(
+	std::string_view sbindir,
+	std::string libdir,
+	std::string pamexecdir)
 {
-	for (auto s : services)
+	for (auto& e : binlinks)
 	{
+		std::string d;
+		switch (e.dir)
+		{
+		case binlink_dir::sbindir:
+			d.append(sbindir.data(), sbindir.size());
+			break;
+		case binlink_dir::libdir:
+			d.append(libdir.data(), libdir.size());
+			break;
+		case binlink_dir::pamexecdir:
+			d.append(pamexecdir.data(), pamexecdir.size());
+			break;
+		}
+
 		std::string c;
-		c.reserve(sbindir.size() + 1 + std::strlen(s) + 1);
-		c.append(sbindir.data(), sbindir.size());
+		c.reserve(d.size() + 1 + std::strlen(e.base) + std::strlen(e.c_suffix) + 1);
+		c.append(d.data(), d.size());
 		c += '/';
-		c += s;
+		c += e.base;
 
 		std::string i;
-		i.reserve(c.size() + 5);
+		i.reserve(c.size() + std::strlen(e.i_suffix));
 		i.append(c);
-		i += "-inst";
+
+		c += e.c_suffix;
+		i += e.i_suffix;
 
 		std::error_code ec;
 

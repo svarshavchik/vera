@@ -581,7 +581,7 @@ void proc_do_request(
 		showing_verbose_progress_off();
 		switchlog_stop();
 		setenv("RUNLEVEL", runlevel.c_str(), 1);
-		update_binlinks(sbindir);
+		update_binlinks(sbindir, libdir, pamexecdir);
 		std::string sbindir_s{sbindir};
 
 		if (!rehook_sbin_init(sbindir_s.c_str(),

@@ -1,3 +1,20 @@
+2026-11-30  Sam Varshavchik  <mrsam@courier-mta.com>
+
+	* Add epoch.sh to compute a build epoch timestamp from .epoch file,
+	SOURCE_DATE_EPOCH, or git log. Replace SOVERSION with -avoid-version
+	for shared libraries. Embed epoch in AC_INIT version and dist tarball
+	for unique release identification.
+
+	* Extend update_binlinks() to atomically update shared library
+	symlinks (libpam_vera.so, libvera.so, pam_vera.so) alongside vera/vlad
+	binaries. Add libdir and pamexecdir constants and pass them through the
+	call chain.
+
+	* Update Slackware packaging scripts (doinst.sh, uninst.sh) for the
+	new symlink approach. Enforce DESTDIR on make install. Add dist-hook to
+	embed .epoch in release tarballs. Clean up .a and .la files during
+	install.
+
 2026-11-22  Sam Varshavchik  <mrsam@courier-mta.com>
 
 	* Break up large source files into smaller ones, for convenience

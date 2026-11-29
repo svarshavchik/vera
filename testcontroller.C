@@ -4175,6 +4175,10 @@ void testupdatebinlinks()
 {
 	std::filesystem::remove_all("testbinlinks");
 	std::filesystem::create_directories("testbinlinks");
+	std::filesystem::remove_all("testlibdir");
+	std::filesystem::create_directories("testlibdir");
+	std::filesystem::remove_all("testpamexecdir");
+	std::filesystem::create_directories("testpamexecdir");
 
 	auto check_content = [](std::string_view path, std::string_view expected) {
 		std::ifstream f{std::string(path)};
@@ -4202,13 +4206,13 @@ void testupdatebinlinks()
 
 	// --- Test 1: no -inst files at all ---
 	{
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 	}
 
 	// --- Test 2: vera-inst exists, vera does not ---
 	{
 		std::ofstream("testbinlinks/vera-inst") << "link-source";
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_content("testbinlinks/vera", "link-source");
 		check_same_inode("testbinlinks/vera", "testbinlinks/vera-inst");
 		std::remove("testbinlinks/vera-inst");
@@ -4219,7 +4223,7 @@ void testupdatebinlinks()
 	{
 		std::ofstream("testbinlinks/vera-inst") << "new-content";
 		std::ofstream("testbinlinks/vera")    << "old-content";
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_content("testbinlinks/vera", "new-content");
 		check_same_inode("testbinlinks/vera", "testbinlinks/vera-inst");
 		std::remove("testbinlinks/vera-inst");
@@ -4231,7 +4235,7 @@ void testupdatebinlinks()
 		std::ofstream("testbinlinks/vera-inst") << "content";
 		std::filesystem::create_hard_link("testbinlinks/vera-inst",
 			"testbinlinks/vera");
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_same_inode("testbinlinks/vera", "testbinlinks/vera-inst");
 		check_content("testbinlinks/vera", "content");
 		std::remove("testbinlinks/vera-inst");
@@ -4243,18 +4247,18 @@ void testupdatebinlinks()
 		std::ofstream("testbinlinks/vera-inst") << "link-data";
 		std::ofstream("testbinlinks/vera")       << "old-data";
 		std::ofstream("testbinlinks/vera.tmp")   << "junk";
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_content("testbinlinks/vera", "link-data");
 		check_not_exists("testbinlinks/vera.tmp");
 		std::remove("testbinlinks/vera-inst");
 		std::remove("testbinlinks/vera");
 	}
 
-	// --- Test 6: both vero and vlad ---
+	// --- Test 6: both vera and vlad ---
 	{
 		std::ofstream("testbinlinks/vera-inst") << "vera-data";
 		std::ofstream("testbinlinks/vlad-inst") << "vlad-data";
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_content("testbinlinks/vera", "vera-data");
 		check_same_inode("testbinlinks/vera", "testbinlinks/vera-inst");
 		check_content("testbinlinks/vlad", "vlad-data");
@@ -4268,14 +4272,66 @@ void testupdatebinlinks()
 	// --- Test 7: only vera-inst exists ---
 	{
 		std::ofstream("testbinlinks/vera-inst") << "vera-data";
-		update_binlinks("testbinlinks");
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
 		check_content("testbinlinks/vera", "vera-data");
 		check_not_exists("testbinlinks/vlad");
 		std::remove("testbinlinks/vera-inst");
 		std::remove("testbinlinks/vera");
 	}
 
+	// --- Test 8: libpam_vera-inst in libdir ---
+	{
+		std::ofstream("testlibdir/libpam_vera.inst") << "libpam-vera-so-content";
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
+		check_content("testlibdir/libpam_vera.so", "libpam-vera-so-content");
+		check_same_inode("testlibdir/libpam_vera.so", "testlibdir/libpam_vera.inst");
+		std::remove("testlibdir/libpam_vera.inst");
+		std::remove("testlibdir/libpam_vera.so");
+	}
+
+	// --- Test 9: libvera-inst in libdir ---
+	{
+		std::ofstream("testlibdir/libvera.inst") << "libvera-so-content";
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
+		check_content("testlibdir/libvera.so", "libvera-so-content");
+		check_same_inode("testlibdir/libvera.so", "testlibdir/libvera.inst");
+		std::remove("testlibdir/libvera.inst");
+		std::remove("testlibdir/libvera.so");
+	}
+
+	// --- Test 10: pam_vera-inst in pamexecdir ---
+	{
+		std::ofstream("testpamexecdir/pam_vera.inst") << "pam-vera-so-content";
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
+		check_content("testpamexecdir/pam_vera.so", "pam-vera-so-content");
+		check_same_inode("testpamexecdir/pam_vera.so", "testpamexecdir/pam_vera.inst");
+		std::remove("testpamexecdir/pam_vera.inst");
+		std::remove("testpamexecdir/pam_vera.so");
+	}
+
+	// --- Test 11: all three libdir/pamexecdir entries together ---
+	{
+		std::ofstream("testlibdir/libpam_vera.inst") << "libpam-data";
+		std::ofstream("testlibdir/libvera.inst")     << "libvera-data";
+		std::ofstream("testpamexecdir/pam_vera.inst") << "pam-data";
+		update_binlinks("testbinlinks", "testlibdir", "testpamexecdir");
+		check_content("testlibdir/libpam_vera.so", "libpam-data");
+		check_same_inode("testlibdir/libpam_vera.so", "testlibdir/libpam_vera.inst");
+		check_content("testlibdir/libvera.so", "libvera-data");
+		check_same_inode("testlibdir/libvera.so", "testlibdir/libvera.inst");
+		check_content("testpamexecdir/pam_vera.so", "pam-data");
+		check_same_inode("testpamexecdir/pam_vera.so", "testpamexecdir/pam_vera.inst");
+		std::remove("testlibdir/libpam_vera.inst");
+		std::remove("testlibdir/libpam_vera.so");
+		std::remove("testlibdir/libvera.inst");
+		std::remove("testlibdir/libvera.so");
+		std::remove("testpamexecdir/pam_vera.inst");
+		std::remove("testpamexecdir/pam_vera.so");
+	}
+
 	std::filesystem::remove_all("testbinlinks");
+	std::filesystem::remove_all("testlibdir");
+	std::filesystem::remove_all("testpamexecdir");
 }
 /*! Run a simulated session manager in a child process
 

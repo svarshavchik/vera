@@ -3,10 +3,9 @@
 test ! -f /sbin/vera-inst || exit 0      # Upgrading
 
 rm -f /sbin/vlad /sbin/vera
-
-# Remove dangling .so symlinks that doinst.sh installed
-
-/sbin/ldconfig
+rm -f /usr/lib*/libvera.so
+rm -f /usr/lib*/libpam_vera.so
+rm -f /usr/lib*/security/pam_vera.so
 
 oops=0
 

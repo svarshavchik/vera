@@ -1,10 +1,13 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_INIT([vera],[1.5],[mrsam@courier-mta.com])
+m4_define([pkg_basever],  [1.5])
+m4_define([pkg_epoch], m4_normalize(m4_esyscmd([./epoch.sh])))
+
+AC_INIT([vera],[pkg_basever.pkg_epoch],[mrsam@courier-mta.com])
 AC_CONFIG_SRCDIR([testcontroller.C])
 AC_CONFIG_HEADERS([config.h])
-AM_INIT_AUTOMAKE([foreign dist-xz -Wno-portability])
+AM_INIT_AUTOMAKE([foreign dist-xz subdir-objects -Wno-portability])
 AM_GNU_GETTEXT([external])
 
 LT_INIT
@@ -72,6 +75,8 @@ CPPFLAGS="$save_CPPFLAGS"
 
 AC_SUBST(YAMLCPPFLAGS)
 AC_SUBST(YAMLLIBS)
+
+AC_SUBST([PKG_EPOCH], [pkg_epoch])
 
 # Checks for header files.
 

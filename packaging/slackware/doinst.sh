@@ -7,10 +7,17 @@ set -e
 ln /sbin/vlad-inst /sbin/vlad 2>/dev/null || true
 ln /sbin/vera-inst /sbin/vera 2>/dev/null || true
 
-# Reimport initscript. If the new version hooks any files the previous
-# version didn't hook, and if vera is already hooked in, hook the new files.
+# Do the same for shared libraries
+
+D="`dirname /lib*/libvera.inst`"
+ln "$D"/libvera.inst "$D"/libvera.so 2>/dev/null || true
+ln "$D"/libpam_vera.inst "$D"/libpam_vera.so 2>/dev/null || true
+
+D="`dirname /lib*/security/pam_vera.inst`"
+ln "$D"/pam_vera.inst "$D"/pam_vera.so 2>/dev/null || true
+
+# Import initscripts on an initial install
 /sbin/vlad inittab
-/sbin/vlad rehook || :
 
 # Important instructions for a new install
 if test ! -f /sbin/init.init

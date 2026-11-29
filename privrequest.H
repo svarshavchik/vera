@@ -553,7 +553,7 @@ std::string do_hold(
 */
 std::string do_release(bool session, const std::string &group);
 
-/*! Atomically update binary symlinks for vera/vlad.
+/*! Atomically update binary symlinks for vera, vlad, and shared objects.
 
     For each service in {vera, vlad}, checks that the "-inst" hard link
     (e.g. /sbin/vera-inst) exists and is equivalent to the binary path
@@ -561,7 +561,13 @@ std::string do_release(bool session, const std::string &group);
     and replaces it, atomically via a rename. All filesystem operations
     use std::error_code to avoid exceptions.
 
+    In the same manner, it updates the hard links in {libdir, pamexecdir}
+    for libpam_vera.so, libvera.so, and pam_vera.so
+
     */
-void update_binlinks(std::string_view sbindir);
+void update_binlinks(std::string_view sbindir,
+	std::string libdir,
+	std::string pamexecdir
+);
 
 #endif

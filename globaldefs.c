@@ -9,3 +9,5 @@
 
 const char PRIVCMDSOCKET[] = LOCALSTATEDIR "/vera.priv";
 const char sbindir[] = SBINDIR;
+const char libdir[] = LIBDIR;
+const char pamexecdir[] = PAMEXECDIR;

@@ -34,6 +34,24 @@ directory.
 
 extern const char sbindir[];
 
+/*! lib directory
+
+This is /usr/lib64, but unit tests provide an alternate pathname in current
+directory.
+
+*/
+
+extern const char libdir[];
+
+/*! pamexec directory
+
+This is /usr/lib64/security, but unit tests provide an alternate pathname in
+current directory.
+
+*/
+
+extern const char pamexecdir[];
+
 /* Make an AF_UNIX connection */
 
 int connect_sun_socket(const char *socketname);

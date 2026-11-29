@@ -1,6 +1,7 @@
 *.8
 *.8.in
 *.a
+.dirstamp
 *.inc.H
 *.la
 *.sig
@@ -9,6 +10,7 @@
 *.tar.xz
 *.txz
 *.linkmap
+/.epoch
 /m4
 Makefile
 Makefile.in
