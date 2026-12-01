@@ -4,8 +4,8 @@
 */
 #include "config.h"
 #include "poller.H"
-#include "proc_container_group.H"
 #include "proc_container.H" // IWYU pragma: keep
+#include "proc_container_group.H"
 #include <unistd.h>
 
 std::string proc_container_group_data::cgroups_dir() const

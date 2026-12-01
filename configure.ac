@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-m4_define([pkg_basever],  [1.5])
+m4_define([pkg_basever],  [1.6])
 m4_define([pkg_epoch], m4_normalize(m4_esyscmd([./epoch.sh])))
 
 AC_INIT([vera],[pkg_basever.pkg_epoch],[mrsam@courier-mta.com])

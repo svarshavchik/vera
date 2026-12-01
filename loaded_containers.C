@@ -6,7 +6,6 @@
 #include "current_containers_info.H" // IWYU pragma: keep
 #include "loaded_containers.H"
 #include "messages.H"
-#include "proc_new_container.H"
 
 bool loaded_containers::create_new_session(
 	const active_session_t &active_session,
